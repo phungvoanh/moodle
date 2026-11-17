@@ -69,6 +69,8 @@ export default class extends Tree {
         });
         // Register a custom callback for pressing enter key.
         this.registerEnterCallback(this.enterCallback.bind(this));
+        this.groupToggleCallback = null;
+        this._isHandlingClick = false;
     }
 
     /**
@@ -111,22 +113,37 @@ export default class extends Tree {
     }
 
     /**
+     * Register a callback for when a group's collapsed state changes via keyboard.
+     *
+     * @param {Function} callback Function called with (section, collapsed), receiving the toggled
+     *     section element (falling back to the tree item) and its new collapsed state.
+     */
+    registerGroupToggleCallback(callback) {
+        this.groupToggleCallback = callback;
+    }
+
+    /**
      * Handle an item click.
      *
      * @param {Event} event the click event
      * @param {jQuery} jQueryItem the item clicked
      */
     handleItemClick(event, jQueryItem) {
-        const isChevron = event.target.closest(this.selectors.COLLAPSE);
-        // Only chevron clicks toogle the sections always.
-        if (isChevron) {
-            super.handleItemClick(event, jQueryItem);
-            return;
-        }
-        // This is a title or activity name click.
-        jQueryItem.focus();
-        if (this.isGroupItem(jQueryItem)) {
-            this.expandGroup(jQueryItem);
+        this._isHandlingClick = true;
+        try {
+            const isChevron = event.target.closest(this.selectors.COLLAPSE);
+            // Only chevron clicks toogle the sections always.
+            if (isChevron) {
+                super.handleItemClick(event, jQueryItem);
+                return;
+            }
+            // This is a title or activity name click.
+            jQueryItem.focus();
+            if (this.isGroupItem(jQueryItem)) {
+                this.expandGroup(jQueryItem);
+            }
+        } finally {
+            this._isHandlingClick = false;
         }
     }
 
@@ -148,7 +165,8 @@ export default class extends Tree {
      * @param {JQuery} item  the jQuery object
      */
     toggleGroup(item) {
-        const toggler = getFirst(item).querySelector(this.selectors.COLLAPSE);
+        const element = getFirst(item);
+        const toggler = element.querySelector(this.selectors.COLLAPSE);
         let collapsibleId = toggler.dataset?.target ?? toggler.getAttribute('href');
         if (!collapsibleId) {
             return;
@@ -157,7 +175,14 @@ export default class extends Tree {
 
         const collapsible = document.getElementById(collapsibleId);
         if (collapsible) {
+            const wasCollapsed = this.isGroupCollapsed(item);
+
             Collapse.getOrCreateInstance(collapsible).toggle();
+            const isCollapsed = this.isGroupCollapsed(item);
+            if (isCollapsed !== wasCollapsed && !this._isHandlingClick && typeof this.groupToggleCallback === 'function') {
+                const section = toggler.closest(this.selectors.SECTION) ?? element;
+                this.groupToggleCallback(section, isCollapsed);
+            }
         }
     }
 
