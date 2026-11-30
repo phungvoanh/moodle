@@ -58,14 +58,14 @@
         ]
     }
 }}
-<form id="gradingform_guide-{{uniqid}}">
+<form id="gradingform_guide-{{uniqid}}" class="gradingform_guide_gradingpanel">
   <input type="hidden" name="instanceid" value="{{instanceid}}">
   {{#criterion}}
     <div class="mb-3 criterion" data-gradingform-guide-role="criterion">
       <div class="d-flex align-items-center">
         <h5 class="description fw-bold mb-0">{{name}}</h5>
         <button
-            class="btn btn-link px-1"
+            class="btn btn-link px-1 flex-shrink-0"
             aria-controls="gradingform_guide-{{uniqid}}-criteria-{{id}}-description"
             aria-expanded="false"
             data-bs-target="#gradingform_guide-{{uniqid}}-criteria-{{id}}-description"
@@ -75,7 +75,7 @@
             {{# pix }} info, gradingform_guide {{/ pix }}
             <span class="visually-hidden">{{#str}}informationforcriterion, gradingform_guide, {{name}}{{/str}}</span>
         </button>
-        <button class="criterion-toggle btn btn-icon text-reset p-0 fw-bold mb-0 ms-auto"
+        <button class="criterion-toggle btn btn-icon text-reset p-0 fw-bold mb-0 ms-auto flex-shrink-0"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#criteria-{{id}}"
@@ -92,7 +92,7 @@
         </button>
       </div>
       <div class="collapse" id="gradingform_guide-{{uniqid}}-criteria-{{id}}-description">
-          <div class="border p-3 mb-3 bg-white rounded">
+          <div class="border p-3 mb-3 bg-white rounded criterion-description">
               {{{description}}}
               {{#descriptionmarkers}}
                   <hr>
