@@ -215,8 +215,21 @@
     vertical-align: top;
 }
 
+.gradingform_guide .criterion .description,
+.gradingform_guide .criterion .descriptionreadonly,
+.gradingform_guide_gradingpanel .criterion .description,
+.gradingform_guide_gradingpanel .criterion .criterion-description {
+    overflow-wrap: anywhere;
+}
+
+.gradingform_guide.view .criterion .score,
+.gradingform_guide.review .criterion .score {
+    white-space: nowrap;
+}
+
 .gradingform_guide .criteriondescriptionmarkers {
     width: 300px;
+    max-width: 100%;
 }
 
 .gradingform_guide .markingguideremark {
