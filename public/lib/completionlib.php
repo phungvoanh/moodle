@@ -1390,11 +1390,12 @@ class completion_info {
     }
 
     /**
-     * Return a list of activities that are visible on the course page and have completion enabled.
+     * Return a list of activities that are visible or accessible to the user and have completion enabled.
      *
-     * This includes activities that the user can see on the course page (visible or restricted),
-     * but only those with completion tracking enabled. Activities hidden from
-     * the user, located in hidden sections or restricted by group/grouping are excluded.
+     * This includes activities that the user can see on the course page (visible or restricted)
+     * as well as stealth activities that are accessible to the user, provided completion tracking
+     * is enabled. Hidden activities, unavailable activities not shown on the course page, and
+     * activities restricted by group/grouping are excluded.
      *
      * @param int $userid User id
      * @return array Array of user visible activities with completion enabled.
@@ -1404,8 +1405,8 @@ class completion_info {
         $activities = $this->get_activities();
 
         foreach ($activities as $cm) {
-            // Step 1: Exclude activities hidden from the user on the course page.
-            if (!$cm->is_visible_on_course_page()) {
+            // Step 1: Exclude activities that are neither accessible to the user nor visible on the course page.
+            if (!$cm->uservisible && !$cm->is_visible_on_course_page()) {
                 continue;
             }
 
