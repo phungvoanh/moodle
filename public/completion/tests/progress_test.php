@@ -32,6 +32,7 @@ use availability_date\condition;
 #[\PHPUnit\Framework\Attributes\CoversMethod(\completion_info::class, 'delete_course_completion_data')]
 #[\PHPUnit\Framework\Attributes\CoversMethod(\completion_info::class, 'delete_all_completion_data')]
 #[\PHPUnit\Framework\Attributes\CoversMethod(\completion_info::class, 'delete_all_state')]
+#[\PHPUnit\Framework\Attributes\CoversMethod(\completion_info::class, 'get_user_activities_with_completion')]
 final class progress_test extends \advanced_testcase {
 
     /**
@@ -804,5 +805,192 @@ final class progress_test extends \advanced_testcase {
         $ccompletion->mark_complete();
 
         $this->assertEquals(100, \core_completion\progress::get_course_progress_percentage($course, $user->id));
+    }
+
+    /**
+     * Tests course progress percentage calculation with stealth activities.
+     */
+    public function test_course_progress_percentage_with_stealth_activity(): void {
+        global $DB;
+
+        set_config('allowstealth', 1);
+        set_config('enableavailability', 1);
+
+        // Create a course with completion enabled.
+        $course = $this->getDataGenerator()->create_course([
+            'enablecompletion' => 1,
+            'format' => 'topics',
+        ]);
+
+        // Enrol two students.
+        $student1 = $this->getDataGenerator()->create_user();
+        $student2 = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($student1->id, $course->id);
+        $this->getDataGenerator()->enrol_user($student2->id, $course->id);
+
+        /** @var \mod_assign_generator $assigngenerator */
+        $assigngenerator = $this->getDataGenerator()->get_plugin_generator('mod_assign');
+
+        // Activity A: visible activity with completion enabled.
+        $activitya = $assigngenerator->create_instance([
+            'course' => $course->id,
+            'completion' => COMPLETION_ENABLED,
+        ]);
+
+        // Activity B: stealth activity (available but not shown on course page) with completion enabled.
+        $activityb = $assigngenerator->create_instance([
+            'course' => $course->id,
+            'completion' => COMPLETION_ENABLED,
+            'visibleoncoursepage' => 0,
+        ]);
+
+        // Verify Activity B is stealth, hidden on course page, yet accessible to the student.
+        $modinfo = get_fast_modinfo($course->id, $student1->id);
+        $cmbinfo = $modinfo->get_cm($activityb->cmid);
+        $this->assertTrue($cmbinfo->is_stealth());
+        $this->assertFalse($cmbinfo->is_visible_on_course_page());
+        $this->assertTrue($cmbinfo->uservisible);
+
+        $cma = get_coursemodule_from_id('assign', $activitya->cmid);
+        $cmb = get_coursemodule_from_id('assign', $activityb->cmid);
+
+        // Case 1 (student1): complete Activity A -> 50%, then complete Activity B -> 100%.
+        $this->setUser($student1);
+        $course = get_course($course->id);
+        $completion = new \completion_info($course);
+
+        $this->assertEquals(0, progress::get_course_progress_percentage($course, $student1->id));
+
+        $completion->update_state($cma, COMPLETION_COMPLETE, $student1->id);
+        $this->assertEquals(50, progress::get_course_progress_percentage($course, $student1->id));
+
+        $completion->update_state($cmb, COMPLETION_COMPLETE, $student1->id);
+        $this->assertEquals(100, progress::get_course_progress_percentage($course, $student1->id));
+
+        // Case 2 (student2): complete only the stealth Activity B -> 50%.
+        $this->setUser($student2);
+        $completion->update_state($cmb, COMPLETION_COMPLETE, $student2->id);
+        $this->assertEquals(50, progress::get_course_progress_percentage($course, $student2->id));
+
+        // Hidden stealth activity (visible = 0) must be excluded from calculations,
+        // so student2 (who only completed Activity B) drops from 50% to 0%.
+        set_coursemodule_visible($cmb->id, 0, 0);
+        $course = get_course($course->id);
+
+        $this->setUser($student2);
+        $this->assertEquals(0, progress::get_course_progress_percentage($course, $student2->id));
+
+        // Unavailable stealth activity (hidden availability restriction) must also be excluded,
+        // so student2 remains at 0%.
+        set_coursemodule_visible($cmb->id, 1, 0);
+        $availabilityjson = json_encode(tree::get_root_json(
+            [
+                condition::get_json(condition::DIRECTION_FROM, time() + 3600),
+            ],
+            tree::OP_AND,
+            false,
+        ));
+        $DB->set_field('course_modules', 'availability', $availabilityjson, ['id' => $cmb->id]);
+        rebuild_course_cache($course->id, true);
+        $course = get_course($course->id);
+
+        $this->setUser($student2);
+        $this->assertEquals(0, progress::get_course_progress_percentage($course, $student2->id));
+    }
+
+    /**
+     * Tests course progress percentage calculation when the course has only a stealth activity.
+     */
+    public function test_course_progress_percentage_with_only_stealth_activity(): void {
+        set_config('allowstealth', 1);
+
+        // Create a course with completion enabled and enrol a student.
+        $course = $this->getDataGenerator()->create_course(['enablecompletion' => 1]);
+        $student = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($student->id, $course->id);
+
+        // Create a single stealth activity with completion enabled.
+        /** @var \mod_assign_generator $assigngenerator */
+        $assigngenerator = $this->getDataGenerator()->get_plugin_generator('mod_assign');
+        $activity = $assigngenerator->create_instance([
+            'course' => $course->id,
+            'completion' => COMPLETION_ENABLED,
+            'visibleoncoursepage' => 0,
+        ]);
+
+        // Reload course to align cacherev and verify a stealth-only course reports 0% rather than null.
+        $this->setUser($student);
+        $course = get_course($course->id);
+
+        $progress = progress::get_course_progress_percentage($course, $student->id);
+        $this->assertNotNull($progress);
+        $this->assertEquals(0, $progress);
+
+        // Complete the stealth activity and confirm progress reaches 100%.
+        $cm = get_coursemodule_from_id('assign', $activity->cmid);
+        $completion = new \completion_info($course);
+        $completion->update_state($cm, COMPLETION_COMPLETE, $student->id);
+
+        $this->assertEquals(100, progress::get_course_progress_percentage($course, $student->id));
+    }
+
+    /**
+     * Tests course progress percentage calculation with a stealth activity in a hidden section.
+     */
+    public function test_course_progress_percentage_with_stealth_activity_in_hidden_section(): void {
+        set_config('allowstealth', 1);
+
+        // Create a topics course with completion enabled and enrol a student.
+        $course = $this->getDataGenerator()->create_course([
+            'enablecompletion' => 1,
+            'numsections' => 2,
+            'format' => 'topics',
+        ]);
+        $student = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->enrol_user($student->id, $course->id);
+
+        /** @var \mod_assign_generator $assigngenerator */
+        $assigngenerator = $this->getDataGenerator()->get_plugin_generator('mod_assign');
+
+        // Activity A in visible section 0.
+        $activitya = $assigngenerator->create_instance([
+            'course' => $course->id,
+            'section' => 0,
+            'completion' => COMPLETION_ENABLED,
+        ]);
+
+        // Activity B in section 1, which will be hidden while keeping Activity B available (stealth).
+        $activityb = $assigngenerator->create_instance([
+            'course' => $course->id,
+            'section' => 1,
+            'completion' => COMPLETION_ENABLED,
+        ]);
+
+        // Hide section 1 and re-enable Activity B so it becomes stealth inside a hidden section.
+        $sectioninfo = get_fast_modinfo($course->id)->get_section_info(1);
+        \core_courseformat\formatactions::section($course->id)->set_visibility($sectioninfo, false);
+        set_coursemodule_visible($activityb->cmid, 1);
+
+        // Confirm section 1 is hidden from the student while Activity B remains stealth and accessible.
+        $modinfo = get_fast_modinfo($course->id, $student->id);
+        $this->assertFalse($modinfo->get_section_info(1)->uservisible);
+        $cmbinfo = $modinfo->get_cm($activityb->cmid);
+        $this->assertTrue($cmbinfo->is_stealth());
+        $this->assertTrue($cmbinfo->uservisible);
+
+        // Reload course to align cacherev before computing completion progress.
+        $this->setUser($student);
+        $course = get_course($course->id);
+        $completion = new \completion_info($course);
+
+        // Completing only the stealth activity in the hidden section yields 50%.
+        $cmb = get_coursemodule_from_id('assign', $activityb->cmid);
+        $completion->update_state($cmb, COMPLETION_COMPLETE, $student->id);
+        $this->assertEquals(50, progress::get_course_progress_percentage($course, $student->id));
+
+        // Completing the visible activity brings course progress to 100%.
+        $cma = get_coursemodule_from_id('assign', $activitya->cmid);
+        $completion->update_state($cma, COMPLETION_COMPLETE, $student->id);
+        $this->assertEquals(100, progress::get_course_progress_percentage($course, $student->id));
     }
 }
