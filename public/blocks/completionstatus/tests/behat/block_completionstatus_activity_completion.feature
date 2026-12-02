@@ -204,6 +204,29 @@ Feature: Enable Block Completion in a course using activity completion
     And I should see "task A" in the "criteriastatus" "table"
     Then I should not see "task B" in the "criteriastatus" "table"
 
+  Scenario: Stealth activities appear in the completion status block
+    Given the following config values are set as admin:
+      | allowstealth | 1 |
+    And the following "activities" exist:
+      | activity | name   | intro            | course | idnumber | section | visible | visibleoncoursepage | completion | completionview |
+      | page     | task A | page description | C1     | taska    | 0       | 1       | 1                   | 2          | 1              |
+      | page     | task B | page description | C1     | taskb    | 0       | 1       | 0                   | 2          | 1              |
+    And I navigate to "Course completion" in current page administration
+    And I expand all fieldsets
+    And I set the following fields to these values:
+      | Page - task A | 1 |
+      | Page - task B | 1 |
+    And I press "Save changes"
+    # Complete only the stealth activity, which is accessible by its URL.
+    And I am on the "task B" "page activity" page logged in as student1
+    When I am on "Course 1" course homepage
+    Then I should see "Status: In progress" in the "Course completion status" "block"
+    And I should see "1 of 2" in the "Activity completion" "table_row"
+    And I should not see "task B" in the "region-main" "region"
+    And I follow "More details"
+    And I should see "task A" in the "criteriastatus" "table"
+    And I should see "task B" in the "criteriastatus" "table"
+
   @javascript
   Scenario: Activities in the hidden section do not appear in the completion status block
     Given the following "activities" exist:
