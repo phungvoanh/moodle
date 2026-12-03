@@ -1,0 +1,17 @@
+issueNumber: MDL-89762
+notes:
+  core_courseformat:
+    - message: >-
+        The `<nav id="courseindex">` landmark in `core_courseformat/local/courseindex/drawer`
+        now uses `aria-labelledby="courseindexdrawerheading"`, referencing the ID defined in
+        `theme_boost/courseindexdrawerheading`. Themes that render the course index with their
+        own heading template must include `id="courseindexdrawerheading"` on the heading element;
+        otherwise, the course index navigation landmark will not have an accessible name.
+      type: changed
+  theme_boost:
+    - message: >-
+        The course index drawer heading in `theme_boost/courseindexdrawerheading` is now
+        rendered as an `<h2 id="courseindexdrawerheading">` element instead of a `<div>`.
+        The `courseindexdrawerheading` ID is referenced by the course index navigation
+        landmark's `aria-labelledby` attribute.
+      type: changed
