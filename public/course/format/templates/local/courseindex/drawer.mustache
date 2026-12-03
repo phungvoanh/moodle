@@ -21,11 +21,12 @@
 
     The code from this file is just an stub as the final code will come from
     the new layouts for Moodle 4.0.
+    The nav element uses aria-labelledby="courseindexdrawerheading", referencing the heading ID defined by the theme.
 
     Example context (json):
     {}
 }}
-<nav id="courseindex" class="courseindex">
+<nav id="courseindex" class="courseindex" aria-labelledby="courseindexdrawerheading">
     <div id="courseindex-content">
         {{> core_courseformat/local/courseindex/placeholders }}
     </div>
