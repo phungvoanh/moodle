@@ -25,6 +25,9 @@ import Notification from 'core/notification';
 import Pending from 'core/pending';
 
 const regionSelector = '.toast-wrapper';
+// Match the layered element selectors used by core/modal and YUI dialogues.
+const zIndexSelectors = '[role="dialog"], [role="menubar"], .moodle-has-zindex, .modal.show';
+let modalListenerRegistered = false;
 
 /**
  * Add a new region to place toasts in, taking in a parent element.
@@ -105,6 +108,8 @@ export const add = async(message, configuration) => {
         });
 
         const targetNode = await getTargetNode();
+        registerModalEventListener();
+        updateToastRegionZIndex(targetNode);
         Templates.prependNodeContents(targetNode, html, js);
     } catch (e) {
         Notification.exception(e);
@@ -139,12 +144,89 @@ export const removeToastRegion = async(parent, newParent = document) => {
     const regionToRemove = getRegionFromParent(parent);
     if (regionToRemove) {
         const targetRegion = getRegionFromParent(newParent);
+        const movedNodes = [...regionToRemove.children];
 
-        [...regionToRemove.children].forEach((node) => {
-            targetRegion.insertBefore(node, targetRegion.firstChild);
-        });
+        if (targetRegion) {
+            movedNodes.forEach((node) => {
+                targetRegion.insertBefore(node, targetRegion.firstChild);
+            });
+        }
 
         regionToRemove.remove();
+
+        if (targetRegion && movedNodes.length > 0) {
+            registerModalEventListener();
+            updateToastRegionZIndex(targetRegion);
+        }
     }
     pendingPromise.resolve();
+};
+
+/**
+ * Determine the highest z-index value among visible layered elements on the page.
+ *
+ * @param {HTMLElement} targetNode The toast wrapper element to exclude from comparison.
+ * @returns {number} The highest visible z-index value found, or 0 if none.
+ * @private
+ */
+const getHighestZIndex = (targetNode) => {
+    let highestZIndex = 0;
+
+    document.querySelectorAll(zIndexSelectors).forEach((item) => {
+        if (item === targetNode || targetNode.contains(item)) {
+            return;
+        }
+
+        const style = window.getComputedStyle(item);
+        // Skip hidden elements so closed or detached modals do not inflate the z-index.
+        if (style.display === 'none' || style.visibility === 'hidden' || item.getClientRects().length === 0) {
+            return;
+        }
+
+        const parsedZIndex = parseInt(style.zIndex, 10);
+        if (!Number.isNaN(parsedZIndex) && parsedZIndex > highestZIndex) {
+            highestZIndex = parsedZIndex;
+        }
+    });
+
+    return highestZIndex;
+};
+
+/**
+ * Update the z-index of a toast region so it overlays active modals and other layered elements.
+ *
+ * @param {HTMLElement} targetNode The toast wrapper element to update.
+ * @private
+ */
+const updateToastRegionZIndex = (targetNode) => {
+    // Reset any previous inline z-index so we compare against the stylesheet baseline.
+    targetNode.style.zIndex = '';
+
+    const parsedBaseZIndex = parseInt(window.getComputedStyle(targetNode).zIndex, 10);
+    const baseZIndex = Number.isNaN(parsedBaseZIndex) ? 0 : parsedBaseZIndex;
+    const highestZIndex = getHighestZIndex(targetNode);
+
+    if (highestZIndex > 0 && highestZIndex >= baseZIndex) {
+        targetNode.style.zIndex = `${highestZIndex + 1}`;
+    }
+};
+
+/**
+ * Register a document-level listener to keep active toast regions above newly shown modals.
+ *
+ * @private
+ */
+const registerModalEventListener = () => {
+    if (modalListenerRegistered) {
+        return;
+    }
+
+    modalListenerRegistered = true;
+    document.addEventListener('core/modal:shown', () => {
+        document.querySelectorAll(regionSelector).forEach((region) => {
+            if (region.children.length > 0) {
+                updateToastRegionZIndex(region);
+            }
+        });
+    });
 };
