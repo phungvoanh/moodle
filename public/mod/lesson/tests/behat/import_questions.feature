@@ -68,3 +68,15 @@ Feature: Import questions into a lesson from multiple formats
     And I should see "A frog is an amphibian"
     And I press "Continue"
     And I should see "Congratulations - end of lesson reached"
+
+  @javascript @_file_upload
+  Scenario: Import a Moodle XML file saved under a 147-character Cyrillic name
+    Given I am on the "Test lesson name" "lesson activity" page logged in as teacher1
+    And I follow "Import questions"
+    And I set the field "File format" to "Moodle XML format"
+    When I upload "question/type/truefalse/tests/fixtures/testquestion.moodle.xml" file to "Upload" filemanager as:
+      | Save as | ВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТестаВопросТеста.xml |
+    And I press "Import"
+    Then I should see "Importing 1 questions"
+    And I press "Continue"
+    And I should see "The answer is true."

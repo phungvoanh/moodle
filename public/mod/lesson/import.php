@@ -73,7 +73,11 @@ if ($data = $mform->get_data()) {
     require_sesskey();
 
     $realfilename = $mform->get_new_filename('questionfile');
-    $importfile = make_request_directory() . "/{$realfilename}";
+    // Name the temporary file ourselves, as the user's filename may exceed the filesystem limit.
+    // Keep a short sanitised extension, as some formats (e.g. Blackboard .dat) rely on it.
+    $extension = clean_param(pathinfo($realfilename, PATHINFO_EXTENSION), PARAM_ALPHANUM);
+    $extension = $extension !== '' ? '.' . substr($extension, 0, 10) : '';
+    $importfile = make_request_directory() . '/import' . $extension;
     if (!$result = $mform->save_file('questionfile', $importfile, true)) {
         throw new moodle_exception('uploadproblem');
     }
