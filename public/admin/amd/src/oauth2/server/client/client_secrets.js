@@ -102,16 +102,6 @@ const handlePostSecretCreation = async(generateSecretButton, secret, maxActiveSe
         body: modalBody,
     });
 
-    // Listen for when the modal becomes visible.
-    modal.getRoot().on(ModalEvents.shown, () => {
-        // TODO: MDL-89622 Remove this temporary workaround once the core toast layering is fixed.
-        const zIndexModal = window.getComputedStyle(modal.getRoot()[0]).zIndex;
-        const toastElement = document.querySelector('.toast-wrapper');
-        if (toastElement) {
-            toastElement.style.zIndex = parseInt(zIndexModal, 10) + 1;
-        }
-    });
-
     modal.show();
 
     // Handle hidden event.

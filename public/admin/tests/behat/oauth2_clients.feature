@@ -165,7 +165,8 @@ Feature: Create OAuth2 clients
     And "Secret value" "field" should exist in the "Secret generated" "dialogue"
     And "Copy" "button" should exist in the "Secret generated" "dialogue"
     And I click on "Copy" "button" in the "Secret generated" "dialogue"
-    And I should see "Client secret copied to clipboard."
+    And I click on "Client secret copied to clipboard." "text" in the ".toast-wrapper" "css_element"
+    And "Secret generated" "dialogue" should be visible
     And I click on "Close" "button" in the "Secret generated" "dialogue"
     And "reportbuilder-table" "table" should exist
     And the following should exist in the "reportbuilder-table" table:
