@@ -444,6 +444,24 @@ class participants extends \table_sql implements dynamic_table {
     }
 
     /**
+     * Get the columns to sort by, in the form required by {@see self::construct_order_by()}.
+     *
+     * Appends fallback sort columns (lastname, firstname, id) without overriding any
+     * user-selected sort order, ensuring deterministic ordering when users share the
+     * same primary sort value (for example, the same last name or empty alternate name).
+     *
+     * @return array Column name => SORT_... constant.
+     */
+    public function get_sort_columns() {
+        // Preserve user-selected sort columns and append remaining tie-breakers for deterministic ordering.
+        return parent::get_sort_columns() + [
+            'lastname' => SORT_ASC,
+            'firstname' => SORT_ASC,
+            'id' => SORT_ASC,
+        ];
+    }
+
+    /**
      * Override the table show_hide_link to not show for select column.
      *
      * @param string $column the column name, index into various names.
