@@ -31,10 +31,6 @@ admin_externalpage_setup('toolprofiling');
 
 $PAGE->navbar->add(get_string('import', 'tool_profiling'));
 
-// Calculate export variables.
-$tempdir = 'profiling';
-make_temp_directory($tempdir);
-
 // URL where we'll end, both on success and failure.
 $url = new moodle_url('/admin/tool/profiling/index.php');
 
@@ -44,8 +40,9 @@ $mform = new profiling_import_form();
 // If there is any file to import.
 if ($data = $mform->get_data()) {
     $filename = $mform->get_new_filename('mprfile');
-    $file = $CFG->tempdir . '/' . $tempdir . '/' . $filename;
-    $status = $mform->save_file('mprfile', $file);
+    // Name the temporary file ourselves, as the user's filename may exceed the filesystem limit.
+    $file = make_request_directory() . '/import.mpr';
+    $status = $mform->save_file('mprfile', $file, true);
     if ($status) {
         // File saved properly, let's import it.
         $status = profiling_import_runs($file, $data->importprefix);
