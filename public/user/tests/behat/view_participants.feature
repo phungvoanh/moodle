@@ -271,3 +271,44 @@ Feature: View course participants
     And I click on "Disable" "link" in the "Manual enrolments" "table_row"
     Then I am on the "Course 1" "enrolled users" page
     And I should see "Not current" in the "student0x" "table_row"
+
+  @javascript
+  Scenario: Sort participants with the same last name
+    Given the following "users" exist:
+      | username | firstname | lastname | alternatename | email           |
+      | s11      | Liza      | Test     |               | s11@example.com |
+      | s12      | Ligo      | Test     |               | s12@example.com |
+      | s13      | Loud      | Toys     |               | s13@example.com |
+    And the following "courses" exist:
+      | fullname | shortname | format |
+      | Course 2 | C2        | topics |
+    And the following "course enrolments" exist:
+      | user | course | role    |
+      | s11  | C2     | student |
+      | s12  | C2     | student |
+      | s13  | C2     | student |
+    And the following config values are set as admin:
+      | alternativefullnameformat | firstname lastname alternatename |
+    When I am on the "Course 2" "enrolled users" page logged in as "admin"
+    # Default sort orders by last name ascending, then first name ascending, without triggering table reset.
+    Then "Reset table preferences" "link" should not exist
+    And "Ligo Test" "table_row" should appear before "Liza Test" "table_row"
+    And "Liza Test" "table_row" should appear before "Loud Toys" "table_row"
+    # Sorting by last name descending keeps same-lastname users ordered by first name ascending.
+    And I click on "Last name" "link" in the "participants" "table"
+    And "Loud Toys" "table_row" should appear before "Ligo Test" "table_row"
+    And "Ligo Test" "table_row" should appear before "Liza Test" "table_row"
+    # Sorting by empty alternate name (descending and ascending) falls back cleanly to last name, then first name.
+    And I click on "Alternate name" "link" in the "participants" "table"
+    And "Loud Toys" "table_row" should appear before "Ligo Test" "table_row"
+    And "Ligo Test" "table_row" should appear before "Liza Test" "table_row"
+    And I click on "Alternate name" "link" in the "participants" "table"
+    And "Loud Toys" "table_row" should appear before "Ligo Test" "table_row"
+    And "Ligo Test" "table_row" should appear before "Liza Test" "table_row"
+    # Explicit first name sort (ascending then descending) is respected without being overridden.
+    And I click on "First name" "link" in the "participants" "table"
+    And "Ligo Test" "table_row" should appear before "Liza Test" "table_row"
+    And "Liza Test" "table_row" should appear before "Loud Toys" "table_row"
+    And I click on "First name" "link" in the "participants" "table"
+    And "Loud Toys" "table_row" should appear before "Liza Test" "table_row"
+    And "Liza Test" "table_row" should appear before "Ligo Test" "table_row"
