@@ -150,3 +150,28 @@ Feature: Use the TinyMCE editor to upload a media file
     Then "Media details" "dialogue" should exist
     And I should see "<b class=tinyprobe>probe" in the ".tiny_media_filename" "css_element"
     And ".tiny_media_filename .tinyprobe" "css_element" should not exist
+
+  Scenario Outline: Aligning media clears conflicting alignment on its enclosing block
+    Given I press the escape key
+    And I set the field "Description" to "<p style='text-align: center;'><mediatag></p>"
+    And I expand all toolbars for the "Description" TinyMCE editor
+    When I select the "<mediatype>" element in position "0" of the "Description" TinyMCE editor
+    And I click on the "Align left" button for the "Description" TinyMCE editor
+    Then the "Align left" button of the "Description" TinyMCE editor has state "true"
+    And the "Align centre" button of the "Description" TinyMCE editor has state "false"
+    And I switch to the "Description" TinyMCE editor iframe
+    And "//p[not(contains(@style, 'text-align'))]/<mediatype>[contains(@style, 'float: left')]" "xpath_element" should exist
+    And I switch to the main frame
+    When I select the "p" element in position "0" of the "Description" TinyMCE editor
+    And I click on the "Align centre" button for the "Description" TinyMCE editor
+    And I select the "<mediatype>" element in position "0" of the "Description" TinyMCE editor
+    Then the "Align centre" button of the "Description" TinyMCE editor has state "true"
+    And the "Align left" button of the "Description" TinyMCE editor has state "false"
+    And I switch to the "Description" TinyMCE editor iframe
+    And "//p[contains(@style, 'text-align: center')]/<mediatype>[not(contains(@style, 'float'))]" "xpath_element" should exist
+    And I switch to the main frame
+
+    Examples:
+      | mediatype | mediatag                                                                                                                 |
+      | video     | <video controls><source src='#wwwroot#/lib/editor/tiny/tests/behat/fixtures/moodle-logo.mp4' type='video/mp4'></video>   |
+      | audio     | <audio controls><source src='#wwwroot#/lib/editor/tiny/tests/behat/fixtures/audio-sample.mp3' type='audio/mpeg'></audio> |

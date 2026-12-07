@@ -15,7 +15,14 @@
     max-width: 100%;
 }
 
+.mediaplugin::after {
+    content: "";
+    display: table;
+    clear: both;
+}
+
 .mediaplugin > div {
+    display: flow-root;
     margin: auto;
 }
 

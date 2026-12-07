@@ -218,6 +218,61 @@ const adjustEditorSize = (editor, target) => {
 };
 
 /**
+ * Check whether a DOM node is an HTML audio or video element.
+ *
+ * @param {?Node} node The DOM node to check.
+ * @returns {boolean} True if the node is an audio or video element.
+ */
+const isMediaNode = (node) => {
+    const nodeName = node?.nodeName?.toLowerCase();
+    return nodeName === 'audio' || nodeName === 'video';
+};
+
+/**
+ * Keep alignment formats consistent between audio/video elements and their enclosing block.
+ *
+ * TinyMCE defines alignment formats separately for block elements (text-align) and media elements
+ * (float / margin). Applying alignment on a media element inside an already-aligned block (or vice versa)
+ * leaves conflicting formats on both nodes so multiple alignment buttons appear active at once.
+ * The listener is registered on init so it runs after TinyMCE's UndoManager BeforeExecCommand hook,
+ * keeping the cleanup and the alignment command in a single undo step.
+ *
+ * @param {TinyMCE} editor The TinyMCE editor instance.
+ */
+const configureMediaAlignment = (editor) => {
+    const alignCommands = new Set([
+        'justifyleft',
+        'justifycenter',
+        'justifyright',
+        'justifyfull',
+        'justifynone',
+    ]);
+    const alignFormats = ['alignleft', 'aligncenter', 'alignright', 'alignjustify'];
+
+    editor.on('init', () => {
+        editor.on('BeforeExecCommand', (e) => {
+            if (!alignCommands.has(e.command?.toLowerCase()) || editor.mode.isReadOnly()) {
+                return;
+            }
+
+            const selectedNode = editor.selection.getNode();
+            if (isMediaNode(selectedNode)) {
+                const parentBlock = editor.dom.getParent(selectedNode.parentNode, editor.dom.isBlock);
+                if (parentBlock && parentBlock !== editor.getBody()) {
+                    alignFormats.forEach((format) => editor.formatter.remove(format, {}, parentBlock));
+                }
+            } else {
+                editor.selection.getSelectedBlocks().forEach((block) => {
+                    block.querySelectorAll('audio, video').forEach((mediaNode) => {
+                        alignFormats.forEach((format) => editor.formatter.remove(format, {}, mediaNode));
+                    });
+                });
+            }
+        });
+    });
+};
+
+/**
  * Get the standard configuration for the specified options.
  *
  * @param {Node} target
@@ -458,6 +513,7 @@ const getStandardConfig = async(target, tinyMCE, options, plugins) => {
 
             addMathMLSupport(editor);
             addSVGSupport(editor);
+            configureMediaAlignment(editor);
 
             target.addEventListener('form:editorUpdated', function() {
                 updateEditorState(editor, target);
