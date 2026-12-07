@@ -150,3 +150,33 @@ Feature: Use the TinyMCE editor to upload a media file
     Then "Media details" "dialogue" should exist
     And I should see "<b class=tinyprobe>probe" in the ".tiny_media_filename" "css_element"
     And ".tiny_media_filename .tinyprobe" "css_element" should not exist
+
+  Scenario Outline: Audio and video contextual toolbar shows alignment options without text formatting
+    Given I press the escape key
+    And I set the field "Description" to "<p>Sample text</p><p><mediatag></p>"
+    And I switch to the "Description" TinyMCE editor iframe
+    And I click on "Sample text" "text"
+    And I switch to the main frame
+    When I select the "p" element in position "0" of the "Description" TinyMCE editor
+    Then ".tox-pop" "css_element" should be visible
+    And "Bold" "button" should exist in the ".tox-pop" "css_element"
+    And "Italic" "button" should exist in the ".tox-pop" "css_element"
+    When I select the "<mediatype>" element in position "0" of the "Description" TinyMCE editor
+    Then ".tox-pop" "css_element" should be visible
+    And "Align left" "button" should exist in the ".tox-pop" "css_element"
+    And "Align centre" "button" should exist in the ".tox-pop" "css_element"
+    And "Align right" "button" should exist in the ".tox-pop" "css_element"
+    And "Multimedia" "button" should exist in the ".tox-pop" "css_element"
+    And "Bold" "button" should not exist in the ".tox-pop" "css_element"
+    And "Italic" "button" should not exist in the ".tox-pop" "css_element"
+    And "Heading 3" "button" should not exist in the ".tox-pop" "css_element"
+    And "Blockquote" "button" should not exist in the ".tox-pop" "css_element"
+    When I click on "Align centre" "button" in the ".tox-pop" "css_element"
+    And I switch to the "Description" TinyMCE editor iframe
+    Then "//<mediatype>[contains(@style, 'margin-left: auto') and contains(@style, 'margin-right: auto')]" "xpath_element" should exist
+    And I switch to the main frame
+
+    Examples:
+      | mediatype | mediatag                                                                                                                 |
+      | video     | <video controls><source src='#wwwroot#/lib/editor/tiny/tests/behat/fixtures/moodle-logo.mp4' type='video/mp4'></video>   |
+      | audio     | <audio controls><source src='#wwwroot#/lib/editor/tiny/tests/behat/fixtures/audio-sample.mp3' type='audio/mpeg'></audio> |

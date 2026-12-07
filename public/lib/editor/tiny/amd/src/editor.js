@@ -218,6 +218,63 @@ const adjustEditorSize = (editor, target) => {
 };
 
 /**
+ * Check whether a DOM node is an HTML audio or video element.
+ *
+ * @param {?Node} node The DOM node to check.
+ * @returns {boolean} True if the node is an audio or video element.
+ */
+const isMediaNode = (node) => {
+    const nodeName = node?.nodeName?.toLowerCase();
+    return nodeName === 'audio' || nodeName === 'video';
+};
+
+/**
+ * Configure the contextual toolbar behaviour for audio and video elements.
+ *
+ * Upstream TinyMCE quickbars only excludes images from the text selection toolbar because its own media
+ * plugin wraps media in a non-editable placeholder, whereas Moodle inserts native audio and video elements.
+ * Because TinyMCE fires no event between plugin initialisation and UI rendering, this wraps
+ * addContextToolbar to exclude audio and video elements from the text selection quickbar and to register
+ * a matching alignment toolbar alongside the image selection quickbar.
+ *
+ * @param {TinyMCE} editor The TinyMCE editor instance.
+ * @param {string[]} plugins The list of enabled TinyMCE plugins.
+ */
+const configureMediaContextToolbar = (editor, plugins) => {
+    if (!plugins.includes('quickbars')) {
+        return;
+    }
+
+    const originalAddContextToolbar = editor.ui.registry.addContextToolbar;
+    editor.ui.registry.addContextToolbar = (name, spec) => {
+        const toolbarName = name?.toLowerCase();
+
+        if (toolbarName === 'textselection' && typeof spec?.predicate === 'function') {
+            const originalPredicate = spec.predicate;
+            spec = {
+                ...spec,
+                predicate: (node) => !isMediaNode(node) && originalPredicate(node),
+            };
+        }
+
+        const result = originalAddContextToolbar.call(editor.ui.registry, name, spec);
+
+        if (toolbarName === 'imageselection' && spec?.items) {
+            originalAddContextToolbar.call(editor.ui.registry, 'mediaselection', {
+                predicate: (node) => (
+                    isMediaNode(node) && Boolean(node.parentElement) && editor.dom.isEditable(node.parentElement)
+                ),
+                items: spec.items,
+                position: 'node',
+                scope: 'node',
+            });
+        }
+
+        return result;
+    };
+};
+
+/**
  * Get the standard configuration for the specified options.
  *
  * @param {Node} target
@@ -381,6 +438,7 @@ const getStandardConfig = async(target, tinyMCE, options, plugins) => {
 
         setup: (editor) => {
             Options.register(editor, options);
+            configureMediaContextToolbar(editor, plugins);
 
             editor.on('PreInit', function() {
                 // Work around a bug in TinyMCE with Firefox.
