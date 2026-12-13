@@ -209,6 +209,7 @@ $string['discussionsubscribestart'] = 'Send me notifications of new posts in thi
 $string['discussionsubscription'] = 'Discussion subscription';
 $string['discussionsubscription_help'] = 'Subscribing to a discussion means you will receive notifications of new posts to that discussion.';
 $string['discussions'] = 'Discussions';
+$string['discussionsloaderror'] = 'Couldn\'t load the discussions.';
 $string['discussionsstartedby'] = 'Discussions started by {$a}';
 $string['discussionstartedby'] = 'Discussion started by {$a}';
 $string['discussionsstartedbyrecent'] = 'Discussions recently started by {$a}';
@@ -396,6 +397,7 @@ $string['invalidparentpostid'] = 'Parent post ID was incorrect';
 $string['invalidpostid'] = 'Invalid post ID - {$a}';
 $string['lastpost'] = 'Last post';
 $string['learningforums'] = 'Learning forums';
+$string['loadingdiscussions'] = 'Loading discussions';
 $string['lockdiscussionafter'] = 'Lock discussions after period of inactivity';
 $string['lockdiscussionafter_help'] = 'Discussions may be automatically locked after a specified time has elapsed since the last reply.
 

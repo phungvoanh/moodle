@@ -36,9 +36,9 @@ describe('DiscussionCardSkeleton', () => {
     it('renders one bar for each part of the card, in the order of the card', () => {
         const {container} = render(<DiscussionCardSkeleton />);
 
-        const bars = [...container.querySelectorAll('.mod_forum-discussioncard-skeleton-bar')];
+        const bars = [...container.querySelectorAll('.mod_forum-skeleton-bar')];
         const parts = bars.map(bar => [...bar.classList]
-            .find(name => name.startsWith('mod_forum-discussioncard-skeleton-') && name !== 'mod_forum-discussioncard-skeleton-bar'));
+            .find(name => name.startsWith('mod_forum-discussioncard-skeleton-')));
         expect(parts).toEqual([
             'mod_forum-discussioncard-skeleton-title',
             'mod_forum-discussioncard-skeleton-title-second',

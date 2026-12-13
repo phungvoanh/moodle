@@ -15,10 +15,11 @@ import { jsxDEV } from "react/jsx-dev-runtime";
  * @copyright  2026 Muhammad Arnaldo <muhammad.arnaldo@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+import SkeletonBar from "@moodle/lms/mod_forum/discussionlist/components/SkeletonBar";
 import { Card } from "@moodle/lms/mod_forum/local/mds/Card";
-const Bar = /* @__PURE__ */ __name(({ size }) => /* @__PURE__ */ jsxDEV("div", { className: `mod_forum-discussioncard-skeleton-bar mod_forum-discussioncard-skeleton-${size} bg-pulse-grey` }, void 0, false, {
+const Bar = /* @__PURE__ */ __name(({ size }) => /* @__PURE__ */ jsxDEV(SkeletonBar, { className: `mod_forum-discussioncard-skeleton-${size}` }, void 0, false, {
   fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-  lineNumber: 44,
+  lineNumber: 45,
   columnNumber: 5
 }), "Bar");
 function DiscussionCardSkeleton() {
@@ -26,58 +27,58 @@ function DiscussionCardSkeleton() {
     /* @__PURE__ */ jsxDEV("div", { className: "mod_forum-discussioncard-skeleton-row mod_forum-discussioncard-skeleton-titlelines", children: [
       /* @__PURE__ */ jsxDEV(Bar, { size: "title" }, void 0, false, {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-        lineNumber: 58,
+        lineNumber: 59,
         columnNumber: 21
       }, this),
       /* @__PURE__ */ jsxDEV(Bar, { size: "title-second" }, void 0, false, {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-        lineNumber: 59,
+        lineNumber: 60,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-      lineNumber: 57,
+      lineNumber: 58,
       columnNumber: 17
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "mod_forum-discussioncard-skeleton-row", children: [
       /* @__PURE__ */ jsxDEV(Bar, { size: "avatar" }, void 0, false, {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-        lineNumber: 62,
+        lineNumber: 63,
         columnNumber: 21
       }, this),
       /* @__PURE__ */ jsxDEV(Bar, { size: "author" }, void 0, false, {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-        lineNumber: 63,
+        lineNumber: 64,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-      lineNumber: 61,
+      lineNumber: 62,
       columnNumber: 17
     }, this),
     /* @__PURE__ */ jsxDEV("div", { className: "mod_forum-discussioncard-skeleton-row mod_forum-discussioncard-skeleton-footer", children: [
       /* @__PURE__ */ jsxDEV(Bar, { size: "group" }, void 0, false, {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-        lineNumber: 66,
+        lineNumber: 67,
         columnNumber: 21
       }, this),
       /* @__PURE__ */ jsxDEV(Bar, { size: "replies" }, void 0, false, {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-        lineNumber: 67,
+        lineNumber: 68,
         columnNumber: 21
       }, this)
     ] }, void 0, true, {
       fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-      lineNumber: 65,
+      lineNumber: 66,
       columnNumber: 17
     }, this)
   ] }, void 0, true, {
     fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-    lineNumber: 55,
+    lineNumber: 56,
     columnNumber: 13
   }, this) }, void 0, false, {
     fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionCardSkeleton.tsx",
-    lineNumber: 54,
+    lineNumber: 55,
     columnNumber: 9
   }, this);
 }
