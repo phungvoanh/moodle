@@ -14,5 +14,17 @@
   "local/mds/Card": {
     "eject": "prohibited",
     "wrap": "prohibited"
+  },
+  "discussionlist/components/EmptyState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/ErrorState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/LoadingState": {
+    "eject": "risky",
+    "wrap": "risky"
   }
 }
