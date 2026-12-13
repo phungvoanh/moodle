@@ -259,6 +259,15 @@ switch ($forum->get_type()) {
             \mod_forum\util\feature_flags::is_react_discussion_list_enabled() &&
             in_array($forum->get_type(), ['general', 'eachuser', 'qanda', 'news'], true)
         ) {
+            // Preload the strings of the list states, so they can be shown even if the network fails after the page loads.
+            $PAGE->requires->strings_for_js([
+                'discussionsloaderror',
+                'loadingdiscussions',
+                'nodiscussions',
+                'nonews',
+                'noquestions',
+            ], 'mod_forum');
+
             // Mount the React discussion list for the list forum types.
             echo \core\output\html_writer::react_component(
                 '@moodle/lms/mod_forum/discussionlist/DiscussionList',

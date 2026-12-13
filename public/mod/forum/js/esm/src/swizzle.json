@@ -15,9 +15,29 @@
     "eject": "risky",
     "wrap": "risky"
   },
+  "discussionlist/components/EmptyState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/ErrorState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
+  "discussionlist/components/LoadingState": {
+    "eject": "risky",
+    "wrap": "risky"
+  },
   "discussionlist/components/Notices": {
     "eject": "risky",
     "wrap": "risky"
+  },
+  "discussionlist/components/SkeletonBar": {
+    "eject": "prohibited",
+    "wrap": "prohibited"
+  },
+  "discussionlist/components/StateAlert": {
+    "eject": "prohibited",
+    "wrap": "prohibited"
   },
   "discussionlist/DiscussionList": {
     "eject": "prohibited",

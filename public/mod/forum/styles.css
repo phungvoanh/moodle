@@ -371,6 +371,18 @@ span.unread {
 }
 
 /* Every skeleton block is the same bar: only the size changes. */
+.mod_forum-skeleton-bar {
+    height: var(--mds-scale-400);
+    border-radius: var(--mds-border-radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mod_forum-skeleton-bar.bg-pulse-grey {
+        animation: none;
+        background-color: var(--mds-bg-surface-strong);
+    }
+}
+
 .mod_forum-discussioncard-skeleton-row {
     display: flex;
     align-items: center;
@@ -384,11 +396,6 @@ span.unread {
 .mod_forum-discussioncard-skeleton-row.mod_forum-discussioncard-skeleton-footer {
     justify-content: space-between;
     margin-top: var(--mds-spacing-md);
-}
-
-.mod_forum-discussioncard-skeleton-bar {
-    height: var(--mds-scale-400);
-    border-radius: var(--mds-border-radius-sm);
 }
 
 /* Small screens show the title on two lines; larger screens on one. */
@@ -439,13 +446,6 @@ span.unread {
     width: 15%;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .mod_forum-discussioncard-skeleton .bg-pulse-grey {
-        animation: none;
-        background-color: var(--mds-bg-surface-strong);
-    }
-}
-
 /* Stack the search, Add discussion and Subscribe controls on narrow screens. */
 @media (max-width: 575.98px) {
     .mod_forum-actionbar > .d-flex {
@@ -462,5 +462,59 @@ span.unread {
     /* A user who cannot post or subscribe gets an empty item, which would add a second gap. */
     .tertiary-navigation.mod_forum-actionbar > .d-flex > .navitem:not(:has(*)) {
         display: none;
+    }
+}
+
+/* Discussion list state placeholders (MDS tokens). */
+.mod_forum-discussionlist-loading {
+    overflow: hidden;
+    background-color: var(--mds-bg-surface-default);
+    border: var(--mds-stroke-weight-sm) solid var(--mds-border-subtle);
+    border-radius: var(--mds-border-radius-md);
+}
+
+.mod_forum-discussionlist-loading-header {
+    display: flex;
+    align-items: center;
+    gap: var(--mds-spacing-sm);
+    padding: var(--mds-spacing-md);
+    border-bottom: var(--mds-stroke-weight-sm) solid var(--mds-border-subtle);
+}
+
+.mod_forum-discussionlist-loading .mod_forum-discussioncard-skeleton + .mod_forum-discussioncard-skeleton {
+    border-top: var(--mds-stroke-weight-sm) solid var(--mds-border-subtle);
+}
+
+.mod_forum-discussionlist-loading-header-main {
+    width: 20%;
+    height: var(--mds-scale-700);
+    margin-inline-end: auto;
+}
+
+.mod_forum-discussionlist-loading-header-column {
+    width: 20%;
+    height: var(--mds-scale-900);
+}
+
+.mod_forum-discussionlist-loading-header-column:last-child {
+    width: 25%;
+}
+
+@media (max-width: 575.98px) {
+    .mod_forum-discussionlist-loading-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .mod_forum-discussionlist-loading-header-main {
+        width: 40%;
+    }
+
+    .mod_forum-discussionlist-loading-header-column {
+        width: 50%;
+    }
+
+    .mod_forum-discussionlist-loading-header-column:last-child {
+        width: 65%;
     }
 }

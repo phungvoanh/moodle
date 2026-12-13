@@ -28,20 +28,21 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import SkeletonBar from '@moodle/lms/mod_forum/discussionlist/components/SkeletonBar';
 import {Card} from '@moodle/lms/mod_forum/local/mds/Card';
 
 /** The parts of the card a bar can stand for. Each has a size class in styles.css. */
 type BarSize = 'title' | 'title-second' | 'avatar' | 'author' | 'group' | 'replies';
 
 /**
- * Render one placeholder bar. Every bar shares this markup; the size comes from its class.
+ * Render the placeholder bar of a part of the card. The size comes from its class.
  *
  * @param props The bar to render.
  * @param props.size The part of the card the bar stands for, such as title or replies.
  * @returns A grey, pulsing block.
  */
 const Bar = ({size}: {size: BarSize}) => (
-    <div className={`mod_forum-discussioncard-skeleton-bar mod_forum-discussioncard-skeleton-${size} bg-pulse-grey`} />
+    <SkeletonBar className={`mod_forum-discussioncard-skeleton-${size}`} />
 );
 
 /**
