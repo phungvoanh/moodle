@@ -341,8 +341,19 @@ span.unread {
 
 .mod_forum-discussioncard-title {
     margin: 0;
-    font-size: var(--mds-font-size-paragraph-lead);
+    color: var(--mds-text-subtle);
+    font-size: var(--mds-font-size-headings-5);
+    font-weight: var(--mds-font-weight-medium);
+    line-height: var(--mds-line-height-headings-5);
     overflow-wrap: anywhere;
+}
+
+/* Keep the heading looking like plain text (no underline on hover/focus) while its stretched ::after makes the card clickable. */
+.mod_forum-discussioncard-title a,
+.mod_forum-discussioncard-title a:hover,
+.mod_forum-discussioncard-title a:focus {
+    color: inherit;
+    text-decoration: none;
 }
 
 /* Every skeleton block is the same bar: only the size changes. */
@@ -419,4 +430,63 @@ span.unread {
         animation: none;
         background-color: var(--mds-bg-surface-strong);
     }
+}
+
+.mod_forum-discussioncard-author,
+.mod_forum-discussioncard-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.mod_forum-discussioncard-author {
+    gap: var(--mds-spacing-xs);
+    margin-top: var(--mds-spacing-sm);
+    color: var(--mds-text-subtle);
+    font-size: var(--mds-font-size-paragraph-small);
+    line-height: var(--mds-line-height-paragraph-small);
+}
+
+.mod_forum-discussioncard-footer {
+    gap: var(--mds-spacing-xs);
+    justify-content: flex-start;
+    margin-top: var(--mds-spacing-md);
+    color: var(--mds-text-subtle);
+    font-family: var(--mds-font-family-base);
+    font-size: var(--mds-font-size-paragraph-small);
+    font-weight: var(--mds-font-weight-medium);
+    line-height: var(--mds-line-height-paragraph-xs);
+    letter-spacing: var(--mds-letter-spacing-default);
+}
+
+@media (min-width: 576px) {
+    .mod_forum-discussioncard-footer {
+        justify-content: flex-end;
+    }
+}
+
+.mod_forum-discussioncard {
+    position: relative;
+    background-color: var(--mds-bg-surface-default);
+    border-bottom: 1px solid var(--mds-border-subtle);
+    cursor: pointer;
+}
+
+/* The list container's border closes the list, so omit the divider on the last card. */
+.mod_forum-discussioncard:last-child {
+    border-bottom: 0;
+}
+
+/* Let the card's default and hover background show through the inner Card placeholder. */
+.mod_forum-discussioncard .mod_forum-card {
+    background-color: transparent;
+}
+
+.mod_forum-discussioncard:hover {
+    background-color: var(--mds-bg-interactive-primary-default-light);
+}
+
+.mod_forum-discussioncard:focus-within {
+    outline: var(--mds-stroke-weight-md) solid var(--mds-border-interactive-primary-default);
+    outline-offset: calc(-1 * var(--mds-stroke-weight-md));
 }
