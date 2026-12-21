@@ -1507,9 +1507,9 @@ function user_edit_map_field_purpose($userid, $fieldname) {
 
     $currentuser = ($userid == $USER->id) && !\core\session\manager::is_loggedinas();
     // These are the fields considered valid to map and auto fill from a browser.
-    // We do not include fields that are in a collapsed section by default because
-    // the browser could auto-fill the field and cause a new value to be saved when
-    // that field was never visible.
+    // Fields in a section that is collapsed by default must only be mapped if that
+    // section is expanded when users edit their own profile, otherwise the browser
+    // could auto-fill the field and save a new value that was never visible.
     $validmappings = array(
         'username' => 'username',
         'password' => 'current-password',
@@ -1517,8 +1517,13 @@ function user_edit_map_field_purpose($userid, $fieldname) {
         'lastname' => 'family-name',
         'middlename' => 'additional-name',
         'email' => 'email',
+        'city' => 'address-level2',
         'country' => 'country',
-        'lang' => 'language'
+        'lang' => 'language',
+        'institution' => 'organization',
+        'phone1' => 'tel',
+        'phone2' => 'tel',
+        'address' => 'street-address',
     );
 
     $purpose = '';

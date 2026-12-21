@@ -29,6 +29,8 @@ require_once($CFG->dirroot.'/user/editlib.php');
  * @copyright  2013 Adrian Greeve <adrian@moodle.com>
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+#[\PHPUnit\Framework\Attributes\CoversFunction('useredit_update_user_preference')]
+#[\PHPUnit\Framework\Attributes\CoversFunction('useredit_shared_definition')]
 final class editlib_test extends \advanced_testcase {
 
     /**
@@ -163,5 +165,60 @@ final class editlib_test extends \advanced_testcase {
         // Ensure user preference returns expected value.
         $preference = get_user_preferences('user_home_page_preference', null, $user);
         $this->assertSame($expected, $preference);
+    }
+
+    /**
+     * Test autocomplete attributes on useredit_shared_definition() fields.
+     */
+    public function test_useredit_shared_definition_autocomplete(): void {
+        global $CFG;
+
+        require_once($CFG->libdir . '/formslib.php');
+        $this->resetAfterTest(true);
+
+        $user = $this->getDataGenerator()->create_user();
+        $otheruser = $this->getDataGenerator()->create_user();
+
+        $expectedattributes = [
+            'city' => 'address-level2',
+            'institution' => 'organization',
+            'phone1' => 'tel',
+            'phone2' => 'tel',
+            'address' => 'street-address',
+            'idnumber' => null,
+            'department' => null,
+        ];
+
+        // When editing their own profile, mapped fields receive their autocomplete tokens.
+        $this->setUser($user);
+        $mform = new \MoodleQuickForm('testform', 'post', '');
+        useredit_shared_definition($mform, [], [], $user);
+
+        foreach ($expectedattributes as $field => $expected) {
+            $this->assertSame($expected, $mform->getElement($field)->getAttribute('autocomplete'));
+        }
+        $this->assertTrue($mform->elementExists('mform_isexpanded_id_moodle_optional'));
+        $this->assertSame(1, $mform->getElementValue('mform_isexpanded_id_moodle_optional'));
+
+        // When another user edits the profile, no autocomplete tokens are added and Optional stays collapsed.
+        $this->setUser($otheruser);
+        $otherform = new \MoodleQuickForm('testformother', 'post', '');
+        useredit_shared_definition($otherform, [], [], $user);
+
+        foreach (['city', 'institution', 'phone1', 'phone2', 'address'] as $field) {
+            $this->assertNull($otherform->getElement($field)->getAttribute('autocomplete'));
+        }
+        $this->assertFalse($otherform->elementExists('mform_isexpanded_id_moodle_optional'));
+
+        // When admin is logged in as the user, no autocomplete tokens are added and Optional stays collapsed.
+        $this->setAdminUser();
+        \core\session\manager::loginas($user->id, \context_system::instance());
+        $loginasform = new \MoodleQuickForm('testformloginas', 'post', '');
+        useredit_shared_definition($loginasform, [], [], $user);
+
+        foreach (['city', 'institution', 'phone1', 'phone2', 'address'] as $field) {
+            $this->assertNull($loginasform->getElement($field)->getAttribute('autocomplete'));
+        }
+        $this->assertFalse($loginasform->elementExists('mform_isexpanded_id_moodle_optional'));
     }
 }
