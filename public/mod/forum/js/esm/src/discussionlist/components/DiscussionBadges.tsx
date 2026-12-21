@@ -44,6 +44,7 @@ type NotificationModule = {
 /** A date waiting to be formatted with the others asked for at the same time. */
 type DateRequest = {
     timestamp: number;
+    format: string;
     resolve: (date: string) => void;
     reject: (error: unknown) => void;
 };
@@ -58,8 +59,11 @@ const formatQueuedDates = () => {
     dateQueue = [];
     void Promise.all([
         requireAsync<UserDateModule>('core/user_date'),
-        getString('strftimedateshort', 'langconfig'),
-    ]).then(async ([userDate, format]) => userDate.get(batch.map(({timestamp}) => ({timestamp, format}))))
+        Promise.all(batch.map(async ({format}) => getString(format, 'langconfig'))),
+    ]).then(async ([userDate, formats]) => userDate.get(batch.map(({timestamp}, index) => ({
+        timestamp,
+        format: formats[index],
+    }))))
         .then(dates => {
             for (const [index, {resolve}] of batch.entries()) {
                 resolve(dates[index]);
@@ -87,14 +91,23 @@ const formatQueuedDates = () => {
  * are sent to the server in one request instead of one request each.
  *
  * @param timestamp The date to format, in seconds.
+ * @param format The langconfig string holding the date format.
  * @returns The formatted date.
  */
-export const formatDate = async (timestamp: number): Promise<string> => new Promise((resolve, reject) => {
+export const formatDate = async (
+    timestamp: number,
+    format = 'strftimedateshort',
+): Promise<string> => new Promise((resolve, reject) => {
     if (dateQueue.length === 0) {
         setTimeout(formatQueuedDates, 0);
     }
 
-    dateQueue.push({timestamp, resolve, reject});
+    dateQueue.push({
+        timestamp,
+        format,
+        resolve,
+        reject,
+    });
 });
 
 export type DiscussionBadgesProps = {

@@ -19,8 +19,11 @@ const formatQueuedDates = /* @__PURE__ */ __name(() => {
   dateQueue = [];
   void Promise.all([
     requireAsync("core/user_date"),
-    getString("strftimedateshort", "langconfig")
-  ]).then(async ([userDate, format]) => userDate.get(batch.map(({ timestamp }) => ({ timestamp, format })))).then((dates) => {
+    Promise.all(batch.map(async ({ format }) => getString(format, "langconfig")))
+  ]).then(async ([userDate, formats]) => userDate.get(batch.map(({ timestamp }, index) => ({
+    timestamp,
+    format: formats[index]
+  })))).then((dates) => {
     for (const [index, { resolve }] of batch.entries()) {
       resolve(dates[index]);
     }
@@ -35,11 +38,16 @@ const formatQueuedDates = /* @__PURE__ */ __name(() => {
     });
   });
 }, "formatQueuedDates");
-const formatDate = /* @__PURE__ */ __name(async (timestamp) => new Promise((resolve, reject) => {
+const formatDate = /* @__PURE__ */ __name(async (timestamp, format = "strftimedateshort") => new Promise((resolve, reject) => {
   if (dateQueue.length === 0) {
     setTimeout(formatQueuedDates, 0);
   }
-  dateQueue.push({ timestamp, resolve, reject });
+  dateQueue.push({
+    timestamp,
+    format,
+    resolve,
+    reject
+  });
 }), "formatDate");
 function getTimedState({ timed, times }, now = Date.now() / 1e3) {
   if (timed.istimed !== true) {
@@ -124,7 +132,7 @@ function DiscussionBadges({ discussion }) {
         pill: true,
         startIcon: /* @__PURE__ */ jsxDEV("i", { className: "fa-solid fa-thumbtack", "aria-hidden": "true" }, void 0, false, {
           fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-          lineNumber: 253,
+          lineNumber: 266,
           columnNumber: 32
         }, this)
       },
@@ -132,7 +140,7 @@ function DiscussionBadges({ discussion }) {
       false,
       {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-        lineNumber: 248,
+        lineNumber: 261,
         columnNumber: 17
       },
       this
@@ -146,7 +154,7 @@ function DiscussionBadges({ discussion }) {
         pill: true,
         startIcon: /* @__PURE__ */ jsxDEV("i", { className: "fa-solid fa-lock", "aria-hidden": "true" }, void 0, false, {
           fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-          lineNumber: 262,
+          lineNumber: 275,
           columnNumber: 32
         }, this)
       },
@@ -154,7 +162,7 @@ function DiscussionBadges({ discussion }) {
       false,
       {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-        lineNumber: 257,
+        lineNumber: 270,
         columnNumber: 17
       },
       this
@@ -168,7 +176,7 @@ function DiscussionBadges({ discussion }) {
         pill: true,
         startIcon: /* @__PURE__ */ jsxDEV("i", { className: "fa-solid fa-eye", "aria-hidden": "true" }, void 0, false, {
           fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-          lineNumber: 271,
+          lineNumber: 284,
           columnNumber: 32
         }, this)
       },
@@ -176,14 +184,14 @@ function DiscussionBadges({ discussion }) {
       false,
       {
         fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-        lineNumber: 266,
+        lineNumber: 279,
         columnNumber: 17
       },
       this
     )
   ] }, void 0, true, {
     fileName: "public/mod/forum/js/esm/src/discussionlist/components/DiscussionBadges.tsx",
-    lineNumber: 246,
+    lineNumber: 259,
     columnNumber: 9
   }, this);
 }
