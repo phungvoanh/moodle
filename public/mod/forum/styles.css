@@ -341,8 +341,19 @@ span.unread {
 
 .mod_forum-discussioncard-title {
     margin: 0;
-    font-size: var(--mds-font-size-paragraph-lead);
+    color: var(--mds-text-subtle);
+    font-size: var(--mds-font-size-headings-5);
+    font-weight: var(--mds-font-weight-medium);
+    line-height: var(--mds-line-height-headings-5);
     overflow-wrap: anywhere;
+}
+
+/* Keep the heading looking like plain text (no underline on hover/focus) while .stretched-link makes the card clickable. */
+.mod_forum-discussioncard-title a,
+.mod_forum-discussioncard-title a:hover,
+.mod_forum-discussioncard-title a:focus {
+    color: inherit;
+    text-decoration: none;
 }
 
 .mod_forum-discussionbadges {
@@ -353,21 +364,17 @@ span.unread {
     margin-bottom: var(--mds-spacing-xs);
 }
 
-.mod_forum-discussioncard-footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--mds-spacing-xs);
-    margin-top: var(--mds-spacing-md);
-}
-
 .mod_forum-discussioncard-footer:empty {
     display: none;
 }
 
 .mod_forum-discussioncard-timedhidden .mod_forum-discussioncard-title a {
     color: var(--mds-text-muted);
+}
+
+/* The muted title does not have enough contrast on the hover background. */
+.mod_forum-discussioncard-timedhidden:hover .mod_forum-discussioncard-title a {
+    color: var(--mds-text-subtle);
 }
 
 /* Every skeleton block is the same bar: only the size changes. */
@@ -463,4 +470,70 @@ span.unread {
     .tertiary-navigation.mod_forum-actionbar > .d-flex > .navitem:not(:has(*)) {
         display: none;
     }
+}
+
+.mod_forum-discussioncard-author,
+.mod_forum-discussioncard-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.mod_forum-discussioncard-author {
+    gap: var(--mds-spacing-xs);
+    margin-top: var(--mds-spacing-sm);
+    color: var(--mds-text-subtle);
+    font-size: var(--mds-font-size-paragraph-small);
+    line-height: var(--mds-line-height-paragraph-small);
+}
+
+.mod_forum-discussioncard-footer {
+    gap: var(--mds-spacing-md);
+    justify-content: flex-start;
+    margin-top: var(--mds-spacing-md);
+    color: var(--mds-text-subtle);
+    font-family: var(--mds-font-family-base);
+    font-size: var(--mds-font-size-paragraph-small);
+    font-weight: var(--mds-font-weight-medium);
+    line-height: var(--mds-line-height-paragraph-xs);
+    letter-spacing: var(--mds-letter-spacing-default);
+}
+
+/* Keep interactive links in the footer (such as the unread tag) clickable above .stretched-link. */
+.mod_forum-discussioncard-footer a {
+    position: relative;
+    z-index: 2;
+}
+
+@media (min-width: 576px) {
+    .mod_forum-discussioncard-footer {
+        justify-content: flex-end;
+    }
+}
+
+.mod_forum-discussioncard {
+    position: relative;
+    background-color: var(--mds-bg-surface-default);
+    border-bottom: 1px solid var(--mds-border-subtle);
+    cursor: pointer;
+}
+
+/* The list container's border closes the list, so omit the divider on the last card. */
+.mod_forum-discussioncard:last-child {
+    border-bottom: 0;
+}
+
+/* Let the card's default and hover background show through the inner Card placeholder. */
+.mod_forum-discussioncard .mod_forum-card {
+    background-color: transparent;
+}
+
+.mod_forum-discussioncard:hover {
+    background-color: var(--mds-bg-interactive-primary-default-light);
+}
+
+/* Outline the card for the title link only: the other links in the card show their own focus. */
+.mod_forum-discussioncard:has(.mod_forum-discussioncard-title a:focus-visible) {
+    outline: var(--mds-stroke-weight-md) solid var(--mds-border-interactive-primary-default);
+    outline-offset: calc(-1 * var(--mds-stroke-weight-md));
 }
