@@ -45,6 +45,11 @@ Feature: Message users in the summary report
     And I click on "Select 'Student 1'" "checkbox"
     And I click on "Select 'Student 3'" "checkbox"
     And I set the field "With selected users..." to "Send a message"
+    # Try to send an empty message.
+    And I click on "Send message to 2 people" "button"
+    Then I should see "Please enter message text"
+    And "Send message to 2 people" "dialogue" should exist
+    And I should not see "Message sent to"
     And I set the field "bulk-message" to "blah blah"
     And I click on "Send message to 2 people" "button"
     Then I should see "Message sent to 2 people"
