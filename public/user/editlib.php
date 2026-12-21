@@ -292,7 +292,8 @@ function useredit_shared_definition(&$mform, $editoroptions, $filemanageroptions
     $mform->setDefault('maildisplay', core_user::get_property_default('maildisplay'));
     $mform->addHelpButton('maildisplay', 'emaildisplay');
 
-    $mform->addElement('text', 'city', get_string('city'), 'maxlength="120" size="21"');
+    $purpose = \core\user::edit_map_field_purpose($user->id, 'city');
+    $mform->addElement('text', 'city', get_string('city'), 'maxlength="120" size="21"' . $purpose);
     $mform->setType('city', PARAM_TEXT);
     if (!empty($CFG->defaultcity)) {
         $mform->setDefault('city', $CFG->defaultcity);
@@ -381,25 +382,33 @@ function useredit_shared_definition(&$mform, $editoroptions, $filemanageroptions
 
     // Moodle optional fields.
     $mform->addElement('header', 'moodle_optional', get_string('optional', 'form'));
+    if ($user->id == $USER->id && !\core\session\manager::is_loggedinas()) {
+        // Expand when editing own profile so browser-autofilled fields are visible before saving.
+        $mform->setExpanded('moodle_optional', true);
+    }
 
     $mform->addElement('text', 'idnumber', get_string('idnumber'), 'maxlength="255" size="25"');
     $mform->setType('idnumber', core_user::get_property_type('idnumber'));
 
-    $mform->addElement('text', 'institution', get_string('institution'), 'maxlength="255" size="25"');
+    $purpose = \core\user::edit_map_field_purpose($user->id, 'institution');
+    $mform->addElement('text', 'institution', get_string('institution'), 'maxlength="255" size="25"' . $purpose);
     $mform->setType('institution', core_user::get_property_type('institution'));
 
     $mform->addElement('text', 'department', get_string('department'), 'maxlength="255" size="25"');
     $mform->setType('department', core_user::get_property_type('department'));
 
-    $mform->addElement('text', 'phone1', get_string('phone1'), 'maxlength="20" size="25"');
+    $purpose = \core\user::edit_map_field_purpose($user->id, 'phone1');
+    $mform->addElement('text', 'phone1', get_string('phone1'), 'maxlength="20" size="25"' . $purpose);
     $mform->setType('phone1', core_user::get_property_type('phone1'));
     $mform->setForceLtr('phone1');
 
-    $mform->addElement('text', 'phone2', get_string('phone2'), 'maxlength="20" size="25"');
+    $purpose = \core\user::edit_map_field_purpose($user->id, 'phone2');
+    $mform->addElement('text', 'phone2', get_string('phone2'), 'maxlength="20" size="25"' . $purpose);
     $mform->setType('phone2', core_user::get_property_type('phone2'));
     $mform->setForceLtr('phone2');
 
-    $mform->addElement('text', 'address', get_string('address'), 'maxlength="255" size="25"');
+    $purpose = \core\user::edit_map_field_purpose($user->id, 'address');
+    $mform->addElement('text', 'address', get_string('address'), 'maxlength="255" size="25"' . $purpose);
     $mform->setType('address', core_user::get_property_type('address'));
 }
 

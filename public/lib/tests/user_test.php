@@ -1099,4 +1099,55 @@ final class user_test extends \advanced_testcase {
         \core_user::update_user($updateduser);
         $this->assertFalse($DB->record_exists('user_password_resets', ['userid' => $user->id]));
     }
+
+    /**
+     * Data provider for test_edit_map_field_purpose.
+     *
+     * @return array
+     */
+    public static function edit_map_field_purpose_provider(): array {
+        return [
+            'username' => ['username', ' autocomplete="username" '],
+            'password' => ['password', ' autocomplete="current-password" '],
+            'firstname' => ['firstname', ' autocomplete="given-name" '],
+            'lastname' => ['lastname', ' autocomplete="family-name" '],
+            'middlename' => ['middlename', ' autocomplete="additional-name" '],
+            'email' => ['email', ' autocomplete="email" '],
+            'city' => ['city', ' autocomplete="address-level2" '],
+            'country' => ['country', ' autocomplete="country" '],
+            'lang' => ['lang', ' autocomplete="language" '],
+            'institution' => ['institution', ' autocomplete="organization" '],
+            'phone1' => ['phone1', ' autocomplete="tel" '],
+            'phone2' => ['phone2', ' autocomplete="tel" '],
+            'address' => ['address', ' autocomplete="street-address" '],
+            'idnumber (unmapped)' => ['idnumber', ''],
+            'department (unmapped)' => ['department', ''],
+            'unknown (unmapped)' => ['unknown', ''],
+        ];
+    }
+
+    /**
+     * Test mapping of user profile fields to WCAG 2.1 input purposes.
+     *
+     * @param string $fieldname
+     * @param string $expected
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('edit_map_field_purpose_provider')]
+    public function test_edit_map_field_purpose(string $fieldname, string $expected): void {
+        $user = $this->getDataGenerator()->create_user();
+        $otheruser = $this->getDataGenerator()->create_user();
+
+        // User editing their own profile receives the autocomplete token.
+        $this->setUser($user);
+        $this->assertSame($expected, \core\user::edit_map_field_purpose($user->id, $fieldname));
+
+        // Another user editing this profile does not receive an autocomplete token.
+        $this->setUser($otheruser);
+        $this->assertSame('', \core\user::edit_map_field_purpose($user->id, $fieldname));
+
+        // Admin logged in as the user does not receive an autocomplete token.
+        $this->setAdminUser();
+        \core\session\manager::loginas($user->id, \context_system::instance());
+        $this->assertSame('', \core\user::edit_map_field_purpose($user->id, $fieldname));
+    }
 }
