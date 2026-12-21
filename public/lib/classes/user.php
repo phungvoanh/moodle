@@ -3109,8 +3109,13 @@ class user {
             'lastname' => 'family-name',
             'middlename' => 'additional-name',
             'email' => 'email',
+            'city' => 'address-level2',
             'country' => 'country',
             'lang' => 'language',
+            'institution' => 'organization',
+            'phone1' => 'tel',
+            'phone2' => 'tel',
+            'address' => 'street-address',
         ];
 
         if ($currentuser && isset($validmappings[$fieldname])) {
