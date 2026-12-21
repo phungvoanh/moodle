@@ -31,6 +31,16 @@ Feature: Bulk message students from the grading table
     And I navigate to "Submissions" in current page administration
     And I set the field "selectall" to "1"
     And I click on "Message" "button" in the "sticky-footer" "region"
+    # Try to send an empty message and a whitespace-only message.
+    When I click on "Send message to 2 people" "button"
+    Then I should see "Please enter message text"
+    And "Send message to 2 people" "dialogue" should exist
+    And I should not see "Message sent to"
+    When I set the field "bulk-message" to "   "
+    And I click on "Send message to 2 people" "button"
+    Then I should see "Please enter message text"
+    And "Send message to 2 people" "dialogue" should exist
+    And I should not see "Message sent to"
     And I set the field "bulk-message" to "Hello students"
     When I click on "Send message to 2 people" "button"
     Then I should see "Message sent to 2 people"

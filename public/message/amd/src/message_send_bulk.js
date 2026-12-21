@@ -64,8 +64,13 @@ export const showModal = (users, callback = null) => {
             modal.getRoot().remove();
         });
 
-        modal.getRoot().on(ModalEvents.save, function() {
+        modal.getRoot().on(ModalEvents.save, function(e) {
             let messageText = modal.getRoot().find('form textarea').val();
+            if (messageText.trim() === '') {
+                modal.getRoot().find('[data-role="messagetextrequired"]').removeAttr('hidden');
+                e.preventDefault();
+                return;
+            }
             sendMessage(messageText, users);
         });
 
