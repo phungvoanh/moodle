@@ -31,6 +31,7 @@ $string['allusers'] = 'All users ({$a})';
 $string['available'] = 'Available';
 $string['confirmmessage'] = 'Do you really want to send the message above to all these users?<br />{$a}';
 $string['deleteduser'] = 'Deleted user';
+$string['messagequeued'] = 'The message has been queued and will be sent in the background. Number of recipients: {$a}';
 $string['nofilteredusers'] = 'No users found (0/{$a})';
 $string['noselectedusers'] = 'No users selected';
 $string['removeall'] = 'Remove all';

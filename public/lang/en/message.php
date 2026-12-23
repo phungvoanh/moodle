@@ -257,6 +257,7 @@ $string['successproviderenabled'] = '\'{$a->provider}\' for \'{$a->processor}\' 
 $string['successproviderlocked'] = '\'{$a->provider}\' for \'{$a->processor}\' locked.';
 $string['successproviderunlocked'] = '\'{$a->provider}\' for \'{$a->processor}\' unlocked.';
 $string['successproviderupdate'] = '\'{$a}\' updated.';
+$string['tasksendbulkmessage'] = 'Send bulk messages';
 $string['togglemessagemenu'] = 'Toggle messaging drawer';
 $string['totalconversations'] = '{$a} total conversations';
 $string['touserdoesntexist'] = 'You cannot send a message to a user ID ({$a}) that doesn\'t exist.';
