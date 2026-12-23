@@ -245,17 +245,21 @@
     // (its percentage base already excludes the extra, so adding the extra
     // back yields the default-width geometry), clamped at 0 for viewports
     // with no spare space.
-    .pagelayout-standard,
-    body.limitedwidth {
-        #page.drawers.show-drawer-left {
-            .main-inner,
-            .footer-popover {
-                max-width: calc(#{$course-content-maxwidth} - var(--drawer-index-width-extra));
-                margin-left: auto;
-                // Capitalised Max so libsass (SassC) passes it through as CSS
-                // instead of evaluating its builtin max(), which cannot take
-                // a calc() argument. Browsers treat Max and max identically.
-                margin-right: Max(0px, calc((100% + var(--drawer-index-width-extra) - #{$course-content-maxwidth}) / 2));
+    // A full-width column has no centring gap and already shrinks with the
+    // page margin, so taking the extra out again would leave a gap.
+    @if $drawer-content-maxwidth != 100% {
+        .pagelayout-standard,
+        body.limitedwidth {
+            #page.drawers.show-drawer-left {
+                .main-inner,
+                .footer-popover {
+                    max-width: calc(#{$course-content-maxwidth} - var(--drawer-index-width-extra));
+                    margin-left: auto;
+                    // Capitalised Max so libsass (SassC) passes it through as CSS
+                    // instead of evaluating its builtin max(), which cannot take
+                    // a calc() argument. Browsers treat Max and max identically.
+                    margin-right: Max(0px, calc((100% + var(--drawer-index-width-extra) - #{$course-content-maxwidth}) / 2));
+                }
             }
         }
     }
