@@ -1,7 +1,7 @@
 <?php
 require_once('../../config.php');
 require_once($CFG->libdir.'/adminlib.php');
-require_once($CFG->dirroot.'/message/lib.php');
+require_once(__DIR__ . '/lib.php');
 require_once('user_message_form.php');
 
 $msg     = optional_param('msg', '', PARAM_RAW);
@@ -24,19 +24,15 @@ if (empty($CFG->messaging)) {
 $PAGE->set_primary_active_tab('siteadminnode');
 $PAGE->set_secondary_active_tab('users');
 
-//TODO: add support for large number of users
-
 if ($confirm and !empty($msg) and confirm_sesskey()) {
-    list($in, $params) = $DB->get_in_or_equal($SESSION->bulk_users);
-    $rs = $DB->get_recordset_select('user', "id $in", $params);
-    foreach ($rs as $user) {
-        //TODO we should probably support all text formats here or only FORMAT_MOODLE
-        //For now bulk messaging is still using the html editor and its supplying html
-        //so we have to use html format for it to be displayed correctly
-        message_post_message($USER, $user, $msg, FORMAT_HTML);
-    }
-    $rs->close();
-    redirect($return);
+    // The message body comes from the HTML editor, so the task sends it in HTML format.
+    $recipientcount = \core_message\task\send_bulk_message_task::queue($USER->id, $SESSION->bulk_users, $msg);
+    redirect(
+        $return,
+        get_string('messagequeued', 'bulkusers', $recipientcount),
+        null,
+        \core\output\notification::NOTIFY_SUCCESS,
+    );
 }
 
 $msgform = new user_message_form('user_bulk_message.php');
@@ -53,9 +49,14 @@ if ($msgform->is_cancelled()) {
 
     $msg = format_text($formdata->messagebody['text'], $formdata->messagebody['format'], $options);
 
-    list($in, $params) = $DB->get_in_or_equal($SESSION->bulk_users);
+    // Only list the first users, as there may be too many of them to display.
+    $listedusers = array_slice($SESSION->bulk_users, 0, MAX_BULK_USERS, true);
+    [$in, $params] = $DB->get_in_or_equal($listedusers);
     $userlist = $DB->get_records_select_menu('user', "id $in", $params, 'fullname', 'id,'.$DB->sql_fullname().' AS fullname');
     $usernames = implode(', ', $userlist);
+    if (count($SESSION->bulk_users) > MAX_BULK_USERS) {
+        $usernames .= ', ...';
+    }
     echo $OUTPUT->header();
     echo $OUTPUT->heading(get_string('confirmation', 'admin'));
     echo $OUTPUT->box($msg, 'boxwidthnarrow boxaligncenter generalbox', 'preview'); //TODO: clean once we start using proper text formats here
