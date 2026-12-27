@@ -682,6 +682,9 @@ class core_enrol_external extends external_api {
         }
         require_capability('moodle/course:enrolreview', $context);
 
+        // Searching can be slow on sites with many users, so release the session lock to avoid blocking the user's other requests.
+        \core\session\manager::write_close();
+
         $course = $DB->get_record('course', array('id' => $params['courseid']));
         $manager = new course_enrolment_manager($PAGE, $course);
 

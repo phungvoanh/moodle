@@ -1,0 +1,9 @@
+issueNumber: MDL-89699
+notes:
+  core:
+    - message: >-
+        Data source modules for the `core/form-autocomplete` AMD module can now
+        expose an `allowConcurrentRequests` boolean. When it is `true`, a new
+        search is sent without waiting for the previous one to finish. Only use
+        this with web services which do not hold the session lock.
+      type: improved

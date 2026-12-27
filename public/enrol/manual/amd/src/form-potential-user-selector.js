@@ -25,6 +25,10 @@ define(['jquery', 'core/ajax', 'core/templates', 'core/str'], function($, Ajax, 
 
     return /** @alias module:enrol_manual/form-potential-user-selector */ {
 
+        // The web service releases the session lock, so a corrected search does not need to wait for a slow one to finish.
+        // The trade-off is that the superseded query still runs to completion on the server.
+        allowConcurrentRequests: true,
+
         processResults: function(selector, results) {
             var users = [];
             if ($.isArray(results)) {
