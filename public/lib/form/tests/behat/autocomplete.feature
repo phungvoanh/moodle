@@ -94,3 +94,14 @@ Feature: Autocomplete functionality in forms
     And I select "Course meta link" from the "Add method" singleselect
     And I press "Add method"
     Then I should see "Required" in the "Link course" "form_row"
+
+  Scenario: Autocomplete can be searched again after an AJAX request fails
+    Given I am on the "autocomplete-ajax" "core_form > Fixture" page logged in as "admin"
+    When I press "Search again after a failure"
+    Then "Result for retry" "autocomplete_suggestions" should exist
+
+  Scenario: Autocomplete ignores the results of a search which has been superseded
+    Given I am on the "autocomplete-ajax" "core_form > Fixture" page logged in as "admin"
+    When I press "Change the search before it finishes"
+    Then "Result for second" "autocomplete_suggestions" should exist
+    And "Result for first" "autocomplete_suggestions" should not exist

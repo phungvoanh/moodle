@@ -705,6 +705,9 @@ define([
     /**
      * Fetch a new list of options via ajax.
      *
+     * Only the results of the latest request are used. A failure is reported to the user here, so the returned promise is
+     * always resolved.
+     *
      * @method updateAjax
      * @private
      * @param {Event} e The event that triggered this update.
@@ -721,10 +724,19 @@ define([
         var parentElement = $(document.getElementById(state.selectId)).parent();
         LoadingIcon.addIconToContainerRemoveOnCompletion(parentElement, pendingPromise);
 
+        // Responses can arrive in any order, so keep track of which request is the latest one.
+        const requestId = ++state.lastRequestId;
+
         // Get the query to pass to the ajax function.
         var query = $(e.currentTarget).val();
         // Call the transport function to do the ajax (name taken from Select2).
         ajaxHandler.transport(options.selector, query, function(results) {
+            if (requestId !== state.lastRequestId) {
+                // A newer request has been made, so these results no longer match the search field.
+                pendingPromise.resolve();
+                return;
+            }
+
             // We got a result - pass it through the translator before using it.
             var processedResults = ajaxHandler.processResults(options.selector, results);
             var existingValues = [];
@@ -764,7 +776,8 @@ define([
             // Update the list of suggestions now from the new values in the select list.
             pendingPromise.resolve(updateSuggestions(options, state, '', originalSelect));
         }, function(error) {
-            pendingPromise.reject(error);
+            // The outcome of a request which has been superseded is of no interest to the user.
+            pendingPromise.resolve(requestId === state.lastRequestId ? notification.exception(error) : null);
         });
 
         return pendingPromise;
@@ -1029,7 +1042,8 @@ define([
                     // Creating throttled handlers free of race conditions, and accurate.
                     // This code keeps track of a throttleTimeout, which is periodically polled.
                     // Once the throttled function is executed, the fact that it is running is noted.
-                    // If a subsequent request comes in whilst it is running, this request is re-applied.
+                    // If a subsequent request comes in whilst it is running, this request is re-applied, unless the ajax
+                    // handler allows concurrent requests.
                     var throttleTimeout = null;
                     var inProgress = false;
                     var pendingKey = 'autocomplete-throttledhandler';
@@ -1048,7 +1062,8 @@ define([
                             // another task has been queued.
                             // In this case another task will be kicked off and we must wait for that before marking htis as
                             // complete.
-                            if (null === throttleTimeout) {
+                            // Concurrent requests do not wait for each other, so each of them completes its own task.
+                            if (ajaxHandler.allowConcurrentRequests || null === throttleTimeout) {
                                 // Mark this task as complete.
                                 M.util.js_complete(pendingKey);
                             }
@@ -1062,7 +1077,7 @@ define([
                     // For input events, we do not want to trigger many, many updates.
                     var throttledHandler = function(e) {
                         window.clearTimeout(throttleTimeout);
-                        if (inProgress) {
+                        if (inProgress && !ajaxHandler.allowConcurrentRequests) {
                             // A request is currently ongoing.
                             // Delay this request another 100ms.
                             throttleTimeout = window.setTimeout(throttledHandler.bind(this, e), 100);
@@ -1143,6 +1158,10 @@ define([
      * @param {string} ajax Name of an AMD module to handle ajax requests. If specified, the AMD
      *                      module must expose 2 functions "transport" and "processResults".
      *                      These are modeled on Select2 see: https://select2.github.io/options.html#ajax
+     *                      It may also expose a boolean "allowConcurrentRequests". If true, a new search is sent without
+     *                      waiting for the previous one to finish. Only use this for web services which do not hold the
+     *                      session lock, otherwise the requests will queue on the server. Superseded requests are not
+     *                      cancelled, so consider the extra server load if the searches are slow.
      * @param {String|Promise<string>} placeholder - The text to display before a selection is made.
      * @param {Boolean} caseSensitive - If search has to be made case sensitive.
      * @param {Boolean} showSuggestions - If suggestions should be shown
@@ -1217,6 +1236,7 @@ define([
                 selectionId: 'form_autocomplete_selection-' + uniqueId,
                 downArrowId: 'form_autocomplete_downarrow-' + uniqueId,
                 items: [],
+                lastRequestId: 0,
                 required: originalSelect[0]?.ariaRequired === 'true',
             };
 
