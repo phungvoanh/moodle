@@ -3154,6 +3154,56 @@ final class api_test extends \advanced_testcase {
     }
 
     /**
+     * Tests that a conversation is not counted as unread once its only unread message is deleted for all users.
+     */
+    public function test_count_unread_conversations_message_deleted_for_all_users(): void {
+        $this->resetAfterTest();
+
+        [$teacher, $student1, , , $convindividual] = $this->create_delete_message_test_data();
+
+        $messageid = testhelper::send_fake_message_to_conversation($teacher, $convindividual->id);
+        $this->assertEquals(1, api::count_unread_conversations($student1));
+
+        api::delete_message_for_all_users($messageid);
+
+        $this->assertEquals(0, api::count_unread_conversations($student1));
+    }
+
+    /**
+     * Tests that deleting an unread message only affects the unread count of the user who deleted it.
+     */
+    public function test_count_unread_conversations_message_deleted_for_one_user(): void {
+        $this->resetAfterTest();
+
+        [$teacher, $student1, $student2, $convgroup] = $this->create_delete_message_test_data();
+
+        $messageid = testhelper::send_fake_message_to_conversation($teacher, $convgroup->id);
+        $this->assertEquals(1, api::count_unread_conversations($student1));
+        $this->assertEquals(1, api::count_unread_conversations($student2));
+
+        api::delete_message($student1->id, $messageid);
+
+        $this->assertEquals(0, api::count_unread_conversations($student1));
+        $this->assertEquals(1, api::count_unread_conversations($student2));
+    }
+
+    /**
+     * Tests that a conversation is still counted as unread when only some of its unread messages are deleted.
+     */
+    public function test_count_unread_conversations_with_remaining_unread_message(): void {
+        $this->resetAfterTest();
+
+        [$teacher, $student1, , , $convindividual] = $this->create_delete_message_test_data();
+
+        $messageid = testhelper::send_fake_message_to_conversation($teacher, $convindividual->id);
+        testhelper::send_fake_message_to_conversation($teacher, $convindividual->id);
+
+        api::delete_message_for_all_users($messageid);
+
+        $this->assertEquals(1, api::count_unread_conversations($student1));
+    }
+
+    /**
      * Tests deleting a conversation.
      */
     public function test_get_all_message_preferences(): void {
