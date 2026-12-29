@@ -262,7 +262,7 @@ class message_output_airnotifier extends message_output {
 
                     $output .= html_writer::start_tag('li', array('id' => $devicetoken->id,
                                                                     'class' => 'airnotifierdevice ' . $dimmed)) . "\n";
-                    $output .= html_writer::label($name, 'deviceid-' . $devicetoken->id, array('class' => 'devicelabel ')) . ' ' .
+                    $output .= html_writer::label($name, 'deviceid-' . $devicetoken->id) . ' ' .
                         html_writer::link('#', $hideshowicon, array('class' => 'hidedevice', 'alt' => 'show/hide')) . "\n";
                     $output .= html_writer::end_tag('li') . "\n";
                 }
