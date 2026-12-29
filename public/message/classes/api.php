@@ -1195,14 +1195,14 @@ class api {
             INNER JOIN {message_conversation_members} mcm
                     ON mc.id = mcm.conversationid
              LEFT JOIN {message_user_actions} mua
-                    ON (mua.messageid = m.id AND mua.userid = ? AND mua.action = ?)
+                    ON (mua.messageid = m.id AND mua.userid = ? AND (mua.action = ? OR mua.action = ?))
                  WHERE mcm.userid = ?
                    AND mc.enabled = ?
                    AND mcm.userid != m.useridfrom
                    AND mua.id is NULL";
 
-        return $DB->count_records_sql($sql, [$user->id, self::MESSAGE_ACTION_READ, $user->id,
-            self::MESSAGE_CONVERSATION_ENABLED]);
+        return $DB->count_records_sql($sql, [$user->id, self::MESSAGE_ACTION_READ, self::MESSAGE_ACTION_DELETED,
+            $user->id, self::MESSAGE_CONVERSATION_ENABLED]);
     }
 
     /**
