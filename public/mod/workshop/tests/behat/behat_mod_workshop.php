@@ -28,6 +28,7 @@
 require_once(__DIR__ . '/../../../../lib/behat/behat_base.php');
 
 use Behat\Gherkin\Node\TableNode as TableNode;
+use Behat\Mink\Exception\ExpectationException;
 
 /**
  * Steps definitions related to mod_workshop.
@@ -180,6 +181,32 @@ class behat_mod_workshop extends behat_base {
         if (!$this->running_javascript()) {
             $this->execute('behat_general::i_click_on_in_the',
                 array(get_string('go'), "button", $rowxpath, "xpath_element")
+            );
+        }
+    }
+
+    /**
+     * Checks whether the title of a task in the phase planner is underlined.
+     *
+     * The title is the link where the task has one, and plain text otherwise.
+     *
+     * @Then /^the "(?P<task_string>(?:[^"]|\\")*)" task in the workshop phase planner should( not)? be underlined$/
+     * @param string $task The title of the task.
+     * @param string|null $not Set when the title is expected not to be underlined.
+     * @throws ExpectationException
+     */
+    public function the_task_in_the_workshop_phase_planner_should_be_underlined(string $task, ?string $not = null): void {
+        $this->require_javascript();
+
+        $taskliteral = behat_context_helper::escape($task);
+        $title = $this->find('xpath', "//*[@class='userplan']//dd//div[@class='title' and contains(., {$taskliteral})]");
+        $node = $title->find('css', 'a') ?? $title;
+
+        $line = $this->get_webdriver_element_from_node_element($node)->getCSSValue('text-decoration-line');
+        if (str_contains($line, 'underline') !== empty($not)) {
+            throw new ExpectationException(
+                "The '{$task}' task should " . ($not ? 'not ' : '') . "be underlined, but its text decoration is '{$line}'",
+                $this->getSession(),
             );
         }
     }
