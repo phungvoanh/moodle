@@ -353,6 +353,11 @@
     color: #212529;
 }
 
+/* Links share the colour of the surrounding text, so they need another visual cue. */
+.path-mod-workshop .userplan dd a {
+    text-decoration: underline;
+}
+
 .path-mod-workshop .userplan dd.lastcol {
     border-right: 0;
 }
