@@ -33,6 +33,7 @@ import * as Templates from 'core/templates';
 import {saveCancelPromise} from 'core/notification';
 import {prefetchStrings, prefetchTemplates} from 'core/prefetch';
 import AlertModal from 'core/local/modal/alert';
+import {finaliseWebm} from './finalise_webm';
 
 /**
  * The RecordRTC base class for audio, video, and any other future types
@@ -42,6 +43,7 @@ export default class {
     buttonTimer = null;
     pauseTime = null;
     startTime = null;
+    isFinalising = false;
 
     /**
      * Constructor for the RecordRTC class
@@ -527,10 +529,17 @@ export default class {
      * Handle the media stream after it has finished.
      */
     async onMediaStopped() {
-        // Set source of audio player.
-        this.blob = new Blob(this.data.chunks, {
+        // Do not allow a new recording to start until this one has been processed.
+        // The button is not disabled for this, because it would lose the keyboard focus.
+        const pendingPromise = new Pending('tiny_recordrtc/base_recorder:finalise');
+        this.isFinalising = true;
+        this.blob = await finaliseWebm(new Blob(this.data.chunks, {
             type: this.mediaRecorder.mimeType
-        });
+        }));
+        this.isFinalising = false;
+        pendingPromise.resolve();
+
+        // Set source of audio player.
         this.recordingFileName = this.getFileName((Math.random() * 1000).toString().replace('.', ''));
         this.player.srcObject = null;
         this.player.src = URL.createObjectURL(this.blob);
@@ -545,7 +554,7 @@ export default class {
 
         // An over-sized recording cannot be uploaded, so downloading it is the only way to keep it.
         // Enable that button before anything which could fail, and report the problem last.
-        const oversized = this.getMaxUploadSize() !== -1 && this.data.blobSize >= this.getMaxUploadSize();
+        const oversized = this.getMaxUploadSize() !== -1 && this.blob.size >= this.getMaxUploadSize();
         this.setUploadButtonState(!oversized);
 
         // Hide the pause button.
@@ -975,6 +984,10 @@ export default class {
      * Start the recording
      */
     async startRecording() {
+        if (this.isFinalising) {
+            return;
+        }
+
         if (this.mediaRecorder) {
             // Stop the existing recorder if it exists.
             if (this.isRecording() || this.isPaused()) {
